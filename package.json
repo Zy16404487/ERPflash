@@ -1,0 +1,25 @@
+{
+  "name": "erpflash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Manufacturing ERP System",
+  "workspaces": [
+    "packages/server",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w packages/server",
+    "dev:web": "npm run dev -w packages/web",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
+    "build:server": "npm run build -w packages/server",
+    "build:web": "npm run build -w packages/web",
+    "build": "npm run build:server && npm run build:web",
+    "migrate": "npm run migrate -w packages/server",
+    "migrate:rollback": "npm run migrate:rollback -w packages/server",
+    "seed": "npm run seed -w packages/server"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.4.0"
+  }
+}
