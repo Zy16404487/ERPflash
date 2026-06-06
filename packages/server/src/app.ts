@@ -21,6 +21,7 @@ import exportRoutes from "./modules/foreignTrade/export.routes";
 import kingdeeRoutes from "./modules/kingdee/kingdee.routes";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes";
 import migrationRoutes from "./modules/migration/migration.routes";
+import mrpRoutes from "./modules/mrp/mrp.routes";
 import licenseRoutes from "./modules/license/license.routes";
 
 const app = express();
@@ -57,6 +58,7 @@ app.use("/api/v1/finance", financeRoutes);
 app.use("/api/v1/export", exportRoutes);
 app.use("/api/v1/kingdee", kingdeeRoutes);
 app.use("/api/v1/migration", migrationRoutes);
+app.use("/api/v1/mrp", mrpRoutes);
 
 // Error handling
 app.use(errorHandler);

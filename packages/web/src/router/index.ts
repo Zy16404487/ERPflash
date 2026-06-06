@@ -76,6 +76,12 @@ const router = createRouter({
           meta: { permission: "production" },
         },
         {
+          path: "mrp/index",
+          name: "MrpIndex",
+          component: () => import("@/views/mrp/Index.vue"),
+          meta: { permission: "production" },
+        },
+        {
           path: "finance/vouchers",
           name: "Vouchers",
           component: () => import("@/views/finance/Vouchers.vue"),

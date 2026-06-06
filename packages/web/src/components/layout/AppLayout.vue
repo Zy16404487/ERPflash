@@ -49,6 +49,11 @@
           <span>生产管理</span>
         </el-menu-item>
 
+        <el-menu-item index="/mrp/index" v-if="hasMenuPermission('production')">
+          <el-icon><TrendCharts /></el-icon>
+          <span>MRP 物料计划</span>
+        </el-menu-item>
+
         <el-sub-menu index="finance" v-if="hasMenuPermission('finance')">
           <template #title>
             <el-icon><Money /></el-icon>

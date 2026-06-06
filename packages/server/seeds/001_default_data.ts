@@ -64,6 +64,7 @@ export async function seed(knex: Knex): Promise<void> {
     "migration.view", "migration.import", "migration.apply",
     "kingdee.view", "kingdee.sync",
     "export.view", "export.create",
+    "mrp.view", "mrp.calculate",
   ];
   const permRows = perms.map(p => ({ code: p, name: p, category: p.split(".")[0], resource: p.split(".")[0] }));
   await knex("permissions").insert(permRows);
