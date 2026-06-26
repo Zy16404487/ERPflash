@@ -4,6 +4,12 @@
       <el-table-column prop="code" label="编码" width="120" sortable="custom" />
       <el-table-column prop="name" label="名称" min-width="150" />
       <el-table-column prop="specification" label="规格" width="120" />
+      <el-table-column label="基板厚×宽" width="110">
+        <template #default="{ row }">
+          <span v-if="row.substrate_thickness">{{ row.substrate_thickness }}×{{ row.substrate_width }}mm</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="variety" label="品种" width="90" />
       <el-table-column prop="unit" label="单位" width="60" />
       <el-table-column prop="procurement_type" label="采购类型" width="100">
         <template #default="{ row }">{{ typeMap[row.procurement_type] || row.procurement_type }}</template>
@@ -44,6 +50,32 @@
           <el-col :span="12">
             <el-form-item label="型号">
               <el-input v-model="form.model" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 压花开平专用：基板规格 + 品种 -->
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="基板厚度(mm)">
+              <el-input-number v-model="form.substrateThickness" :min="0" :precision="3" :controls="false" style="width:100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="基板宽度(mm)">
+              <el-input-number v-model="form.substrateWidth" :min="0" :precision="3" :controls="false" style="width:100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="品种">
+              <el-select v-model="form.variety" style="width:100%" clearable filterable placeholder="选择品种" allow-create>
+                <el-option label="纳米压" value="纳米压" />
+                <el-option label="白压" value="白压" />
+                <el-option label="灰平" value="灰平" />
+                <el-option label="银灰" value="银灰" />
+                <el-option label="白平" value="白平" />
+                <el-option label="彩钢" value="彩钢" />
+                <el-option label="黑压" value="黑压" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -161,6 +193,7 @@ const typeMap: Record<string, string> = { purchase: "采购", produce: "生产",
 const form = reactive({
   code: "", name: "", specification: "", model: "", unit: "",
   procurementType: "purchase", minStock: 0, maxStock: 0, safetyStock: 0, taxRate: 13, barcode: "",
+  substrateThickness: undefined as number | undefined, substrateWidth: undefined as number | undefined, variety: "",
 });
 
 const rules = {
@@ -188,6 +221,9 @@ function openEdit(row: any) {
     unit: row.unit, procurementType: row.procurement_type, minStock: Number(row.min_stock),
     maxStock: Number(row.max_stock), safetyStock: Number(row.safety_stock),
     taxRate: Number(row.tax_rate), barcode: row.barcode || "",
+    substrateThickness: row.substrate_thickness ? Number(row.substrate_thickness) : undefined,
+    substrateWidth: row.substrate_width ? Number(row.substrate_width) : undefined,
+    variety: row.variety || "",
   });
   dialogVisible.value = true;
   loadStock(row.id);
@@ -252,6 +288,7 @@ function resetForm() {
   Object.assign(form, {
     code: "", name: "", specification: "", model: "", unit: "",
     procurementType: "purchase", minStock: 0, maxStock: 0, safetyStock: 0, taxRate: 13, barcode: "",
+    substrateThickness: undefined, substrateWidth: undefined, variety: "",
   });
   stockBalances.value = [];
   stockWarehouses.value = [];

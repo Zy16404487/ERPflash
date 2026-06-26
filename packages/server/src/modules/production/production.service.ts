@@ -15,7 +15,11 @@ export async function listOrders(companyId: string, pagination: any) {
   const total = parseInt(String(countRow.count ?? countRow['count(*)'] ?? 0), 10);
 
   const rows = await query
-    .select("production_orders.*", "materials.code as material_code", "materials.name as material_name")
+    .select(
+      "production_orders.*",
+      "materials.code as material_code", "materials.name as material_name",
+      "materials.substrate_thickness", "materials.substrate_width", "materials.variety"
+    )
     .orderBy(sortBy, sortOrder).limit(pageSize).offset((page - 1) * pageSize);
 
   return { data: rows, meta: { page, pageSize, total } };
@@ -31,6 +35,7 @@ export async function createOrder(companyId: string, userId: string, data: any) 
       material_id: data.materialId, bom_id: data.bomId, route_id: data.routeId,
       quantity: data.quantity,
       planned_start: data.plannedStart, planned_end: data.plannedEnd,
+      processing_spec: data.processingSpec,
       status: "draft", remarks: data.remarks, created_by: userId,
     })
     .returning("*");
@@ -58,7 +63,12 @@ export async function getOrder(companyId: string, id: string) {
     .leftJoin("boms", "boms.id", "production_orders.bom_id")
     .where("production_orders.company_id", companyId)
     .where("production_orders.id", id)
-    .select("production_orders.*", "materials.code", "materials.name", "materials.unit", "boms.version as bom_version")
+    .select(
+      "production_orders.*",
+      "materials.code", "materials.name", "materials.unit",
+      "materials.substrate_thickness", "materials.substrate_width", "materials.variety",
+      "boms.version as bom_version"
+    )
     .first();
   if (!order) throw new AppError(404, "生产工单不存在");
 
@@ -201,7 +211,14 @@ export async function receiveFinishedGoods(companyId: string, orderId: string, u
     .insert({
       company_id: companyId, receipt_no: receiptNo, production_order_id: orderId,
       warehouse_id: data.warehouseId, receipt_date: data.receiptDate,
-      quantity: data.quantity, created_by: userId,
+      quantity: data.quantity,
+      roll_no: data.rollNo,
+      std_weight: data.stdWeight,
+      actual_weight: data.actualWeight,
+      meter_length: data.meterLength,
+      rack_no: data.rackNo,
+      tail_material: data.tailMaterial,
+      created_by: userId,
     })
     .returning("*");
 
@@ -281,7 +298,7 @@ async function calculateBomCost(companyId: string, bomId: string, baseQty: numbe
   for (const item of items) {
     const costLots = await db("inventory_cost_lots")
       .where({ company_id: companyId, material_id: item.material_id, is_active: true })
-      .where("remaining_qty", ">", 0)
+      .whereRaw("initial_qty - consumed_qty > 0")
       .orderBy("receipt_date", "asc");
     if (costLots.length > 0) {
       const rate = Number(item.quantity) / baseQty * producedQty;
@@ -289,6 +306,18 @@ async function calculateBomCost(companyId: string, bomId: string, baseQty: numbe
     }
   }
   return producedQty > 0 ? totalCost / producedQty : 0;
+}
+
+export async function listReceipts(companyId: string, orderId: string) {
+  return db("production_receipts")
+    .leftJoin("warehouses", "warehouses.id", "production_receipts.warehouse_id")
+    .where("production_receipts.company_id", companyId)
+    .where("production_receipts.production_order_id", orderId)
+    .select(
+      "production_receipts.*",
+      "warehouses.name as warehouse_name"
+    )
+    .orderBy("production_receipts.created_at", "desc");
 }
 
 export async function listPieceWages(companyId: string, period?: string, employeeId?: string) {

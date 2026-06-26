@@ -14,6 +14,7 @@ const createOrderSchema = z.object({
   plannedEnd: z.string(),
   soId: z.string().uuid().optional(),
   soItemId: z.string().uuid().optional(),
+  processingSpec: z.string().max(200).optional(),
   remarks: z.string().optional(),
 });
 
@@ -73,8 +74,18 @@ export async function receiveGoods(req: AuthRequest, res: Response) {
     quantity: z.number().positive(),
     unitCost: z.number().optional(),
     backflush: z.boolean().default(false),
+    rollNo: z.string().max(50).optional(),
+    stdWeight: z.number().optional(),
+    actualWeight: z.number().optional(),
+    meterLength: z.number().optional(),
+    rackNo: z.string().max(50).optional(),
+    tailMaterial: z.number().optional(),
   }).parse(req.body);
   success(res, await prodService.receiveFinishedGoods(req.companyId!, req.params.id, req.userId!, data), "产成品入库成功");
+}
+
+export async function listReceipts(req: AuthRequest, res: Response) {
+  success(res, await prodService.listReceipts(req.companyId!, req.params.id));
 }
 
 export async function getWages(req: AuthRequest, res: Response) {

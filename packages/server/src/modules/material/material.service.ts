@@ -58,6 +58,9 @@ export async function createMaterial(companyId: string, data: Record<string, unk
       safety_stock: data.safetyStock,
       default_warehouse_id: data.defaultWarehouseId,
       tax_rate: data.taxRate,
+      substrate_thickness: data.substrateThickness,
+      substrate_width: data.substrateWidth,
+      variety: data.variety,
     })
     .returning("*");
   return material;
@@ -94,6 +97,9 @@ export async function updateMaterial(companyId: string, id: string, data: Record
   if (data.safetyStock !== undefined) updateData.safety_stock = data.safetyStock;
   if (data.defaultWarehouseId !== undefined) updateData.default_warehouse_id = data.defaultWarehouseId;
   if (data.taxRate !== undefined) updateData.tax_rate = data.taxRate;
+  if (data.substrateThickness !== undefined) updateData.substrate_thickness = data.substrateThickness;
+  if (data.substrateWidth !== undefined) updateData.substrate_width = data.substrateWidth;
+  if (data.variety !== undefined) updateData.variety = data.variety;
 
   const [updated] = await db("materials").where({ id }).update(updateData).returning("*");
   return updated;

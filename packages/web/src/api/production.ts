@@ -32,6 +32,10 @@ export function updateStep(orderId: string, stepId: string, data: any) {
   return client.put(`/production/orders/${orderId}/steps/${stepId}`, data);
 }
 
+export function fetchReceipts(orderId: string) {
+  return client.get(`/production/orders/${orderId}/receipts`);
+}
+
 export function receiveGoods(orderId: string, data: any) {
   return client.post(`/production/orders/${orderId}/receipts`, data);
 }

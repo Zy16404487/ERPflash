@@ -10,7 +10,14 @@
         <el-button v-if="showAdd" type="primary" @click="$emit('add')">新增</el-button>
       </div>
     </div>
-    <el-table :data="data" border stripe v-loading="loading" style="width:100%;margin-top:12px" @sort-change="handleSort">
+    <!-- Batch action bar -->
+    <div v-if="showSelection && selectedRows.length > 0" class="batch-bar">
+      <span class="batch-info">已选 <strong>{{ selectedRows.length }}</strong> 项</span>
+      <slot name="batchActions" :selected="selectedRows" :clear="clearSelection" />
+    </div>
+    <el-table ref="tableEl" :data="data" border stripe v-loading="loading" style="width:100%;margin-top:12px"
+      @sort-change="handleSort" @selection-change="onSelectionChange">
+      <el-table-column v-if="showSelection" type="selection" width="45" fixed="left" />
       <slot />
       <el-table-column v-if="showActions" label="操作" width="180" fixed="right">
         <template #default="{ row }">
@@ -34,12 +41,14 @@ const props = withDefaults(defineProps<{
   loading?: boolean;
   showAdd?: boolean;
   showActions?: boolean;
+  showSelection?: boolean;
   defaultSort?: string;
-}>(), { showAdd: true, showActions: true, defaultSort: "created_at" });
+}>(), { showAdd: true, showActions: true, showSelection: false, defaultSort: "created_at" });
 
 const emit = defineEmits<{
   (e: "fetch", params: any): void;
   (e: "add"): void;
+  (e: "selection-change", rows: any[]): void;
 }>();
 
 const currentPage = ref(1);
@@ -47,6 +56,8 @@ const pageSize = ref(20);
 const searchKeyword = ref("");
 const sortBy = ref(props.defaultSort);
 const sortOrder = ref<"asc" | "desc">("desc");
+const tableEl = ref();
+const selectedRows = ref<any[]>([]);
 
 function search() {
   currentPage.value = 1;
@@ -62,6 +73,7 @@ function handleSort(sort: any) {
 }
 
 function fetchData() {
+  clearSelection();
   emit("fetch", {
     page: currentPage.value,
     pageSize: pageSize.value,
@@ -71,13 +83,34 @@ function fetchData() {
   });
 }
 
+function onSelectionChange(rows: any[]) {
+  selectedRows.value = rows;
+  emit("selection-change", rows);
+}
+
+function clearSelection() {
+  tableEl.value?.clearSelection();
+  selectedRows.value = [];
+}
+
 watch(() => props.total, () => {});
 fetchData();
 
-defineExpose({ fetchData });
+defineExpose({ fetchData, searchKeyword, selectedRows, clearSelection });
 </script>
 
 <style scoped>
 .table-header { display:flex; justify-content:space-between; align-items:center; }
 .table-footer { margin-top:12px; display:flex; justify-content:flex-end; }
+.batch-bar {
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: #ecf5ff;
+  border: 1px solid #b3d8ff;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.batch-info { font-size: 13px; color: #409eff; }
 </style>

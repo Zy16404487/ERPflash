@@ -19,6 +19,9 @@ const createMaterialSchema = z.object({
   safetyStock: z.number().default(0),
   defaultWarehouseId: z.string().uuid().optional(),
   taxRate: z.number().min(0).max(100).default(13),
+  substrateThickness: z.number().optional(),
+  substrateWidth: z.number().optional(),
+  variety: z.string().max(50).optional(),
 });
 
 export async function list(req: AuthRequest, res: Response) {
